@@ -8,7 +8,7 @@ The namespace awg* contains functions that are directly associeted with the tran
 
 The namespace pls* contains functions associeted with the management, grouping and conversion of pulses into different formats. This part of pulsecontrol is not instrument specific. The common used functions are plsreg(), plsdefgrp(), plsplot() and plslist().
 
-    namespace.png image
+![namespace](https://github.com/qutech/special-measure.pulsecontrol/blob/master/doc/namespace.png)
 
 ## awgdata Structure
 
@@ -180,7 +180,7 @@ RF pulse using an IQ mixer with a mixer calibration present in caldata. Signals 
 
 The figure below is a summary of the discussed pulse formats. It also shows how the pulse information is kept when converting from 'elem' to 'tab' to 'wf'. The original fields are not deletet. They are rather left in the pulse when it is converted. The data array of 'elem' for example is moved into the data.elem field when converting to 'tab'.
 
-    pulse_struct.png image
+![pulse struct](https://github.com/qutech/special-measure.pulsecontrol/blob/master/doc/pulse_struct.png)
 
 ## trafofn, pardef, varpar, params, taurc
 
@@ -195,7 +195,7 @@ basic documentation of trafofn, pardef, ... plsdefgrp()
 * different purpose of trafofn in group struct opposed to pulse struct: transform all final wf-values based on custome function + args
 * taurc is for compensation of physical setup: combination of dc + rf signal from AWG channel, see picture
 
-    taurc.png image
+![tau rc](https://github.com/qutech/special-measure.pulsecontrol/blob/master/doc/taurc.png)
 
 This section describes the process of parametrisation for 'elem' or 'tab' type pulses. This are currently the only types of pulses to support this feature.
 
@@ -246,7 +246,7 @@ or to exchange the markers of the first two channels:
 
 Only groups can be uploaded to the AWG. They consist of a number of pulses in various forms, or just one pulse in the most simple case. The group struct is similar to the struct of the pulse itself and is depicted in the following figure. Refer to the comments in plsdefgrp() for a quick reference.
 
-    group_struct.png image
+![group struct](https://raw.githubusercontent.com/qutech/special-measure.pulsecontrol/master/doc/group_struct.png)
 
 The group pg with the name pg.name has a number of fields. The field pg.markmap is discussed in the above section about markers. It is used to map markers from different channels to different marker outputs. The field pg.xval is a merging of the xval fields of the individual pulses. It is used by an external data evaluation package dataview to define the scaling of the x-axis. Look into dataview for more information about xval.
 
@@ -295,7 +295,7 @@ At first a working configuration of pulsecontrol has to be enshured. Refer to th
 
 A typical procedure how to use pulsecontrol is depicted in the figure below.
 
-    workflow.png image
+![workflow](https://github.com/qutech/special-measure.pulsecontrol/blob/master/doc/workflow.png)
 
 1. at first the desiered pulses are defined
 2. the pulses can be plotted by plsplot() to enshure the correct shape visually
