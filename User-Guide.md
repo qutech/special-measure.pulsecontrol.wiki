@@ -38,25 +38,31 @@ plssync(ctrl) with the ctrl string 'save' or 'load' is used to save or load plsd
 
 Below is an example of this type:
 
-    clear wf_p;
-    wf_p.name = 'myname1';
-    wf_p.data.wf = ones(2,1200) .* .5;
-    wf_p.data.marker = zeros(2,1200, 'uint8');
-    wf_p.data.clk = 1.2e9;
+```matlab
+clear wf_p;
+wf_p.name = 'myname1';
+wf_p.data.wf = ones(2,1200) .* .5;
+wf_p.data.marker = zeros(2,1200, 'uint8');
+wf_p.data.clk = 1.2e9;
+```
 
 wf_p.data contains the raw waveform information. wf and marker contain an entry per clock (here 1200) per channel (here 2). clk is the number of clocks per second. The above pulse will generate a 1 us long pulse of 0.5 and no markers for a clock frequency of 1.2GHz on two channels.
 
 wf_p is not in the correct format yet. A call of plsdefault() generates additional fields and set the correct wf_p.format string. This function is called automatically when converting from one pulse to another.
 
-    wf_p = plsdefault(wf_p);
+```matlab
+wf_p = plsdefault(wf_p);
+```
 
 This is equivalent of setting the following fields manually.
 
-    wf_p.format = 'wf';
-    wf_p.taurc = Inf;
-    wf_p.xval = [];
-    wf_p.pardef = [];
-    wf_p.trafofn = [];
+```matlab
+wf_p.format = 'wf';
+wf_p.taurc = Inf;
+wf_p.xval = [];
+wf_p.pardef = [];
+wf_p.trafofn = [];
+```
 
 See the following chapter for how to use trafofn, pardef and taurc. The field xval is used by an external data evaluation package [dataview](https://code.google.com/p/special-measure/source/checkout?repo=dataview) to define the scaling of the x-axis. Look into dataview for more information about xval.
 
@@ -68,9 +74,11 @@ As seen in this example it is enough to define the wf_p.data part of the pulse. 
 
 Below is an example of this pulse type:
 
-    clear tb_p;
-    tb_p.name = 'myname2';
-    tb_p.data.pulsetab = [0 1; 0 0.3; 0.0 0.4];
+```matlab
+clear tb_p;
+tb_p.name = 'myname2';
+tb_p.data.pulsetab = [0 1; 0 0.3; 0.0 0.4];
+```
 
 The first row in the pulsetab defines the time. While the subsequent two rows define values at this times for channel 1, channel 2, ... Since start and end value are not equal, the intermediate values are linear interpolated (from 0.0 to 0.3 on channel 1 and from 0.0 to 0.4 on channel 2). The length of the rows is arbitrary.
 
@@ -80,22 +88,28 @@ When downconverted to the 'wf' format the voltage values are linear interpolated
 
 It is also possible to set the field tb_p.data.pulsefn. This replaceses the default linear interpolation with a custume function handle, for arbitrary pulse shapes. Here is an example using two sinusoids:
 
-    tb_p.data.pulsefn.t = [0, 1];
-    tb_p.data.pulsefn.fn = {@(x)sin(2*pi*x), @(x)0.5*sin(2*pi*x)};
+```matlab
+tb_p.data.pulsefn.t = [0, 1];
+tb_p.data.pulsefn.fn = {@(x)sin(2*pi*x), @(x)0.5*sin(2*pi*x)};
+```
 
 After the pulse table is converted to the 'wf' format, the time segment specified in pulsefn.t is overwritten with pulsefn.fn evaluated at this points. pulsefn can be an array to define several custome funcitons to replace several parts of a pulse with arbitrary functions.
 
 Again tb_p is not in the correct format yet. A call of plsdefault() generates additional fields and set the correct tb_p.format string
 
-    tb_p = plsdefault(tb_p);
+```matlab
+tb_p = plsdefault(tb_p);
+```
 
 This is equivalent of setting the following fields manually.
 
-    tb_p.format = 'tab';
-    tb_p.taurc = Inf;
-    tb_p.xval = [];
-    tb_p.pardef = [];
-    tb_p.trafofn = [];
+```matlab
+tb_p.format = 'tab';
+tb_p.taurc = Inf;
+tb_p.xval = [];
+tb_p.pardef = [];
+tb_p.trafofn = [];
+```
 
 ### 'elem'
 
@@ -103,38 +117,44 @@ This is equivalent of setting the following fields manually.
 
 Below is an example of this pulse type:
 
-    clear pdstart pdwait pdramp;
-    
-    pdstart.type = 'raw';
-    pdstart.time = 0;
-    pdstart.val= [0; 0];
-    
-    pdramp.type = 'ramp';
-    pdramp.time = 1;
-    pdramp.val = [0.2, 0.3];
-    
-    pdwait.type = 'wait';
-    pdwait.time = 2;
-    pdwait.val = [1, 1];
-    
-    clear el_p;
-    
-    el_p.name = 'myname3';
-    el_p.data = [pdstart pdramp pdwait];
+```matlab
+clear pdstart pdwait pdramp;
+
+pdstart.type = 'raw';
+pdstart.time = 0;
+pdstart.val= [0; 0];
+
+pdramp.type = 'ramp';
+pdramp.time = 1;
+pdramp.val = [0.2, 0.3];
+
+pdwait.type = 'wait';
+pdwait.time = 2;
+pdwait.val = [1, 1];
+
+clear el_p;
+
+el_p.name = 'myname3';
+el_p.data = [pdstart pdramp pdwait];
+```
 
 The pulse el_p uses three pulse elements pdstart, pdramp and pdwait to define a shape, which starts from zero than rises to 0.2 for channel 1 and 0.3 for channel 2 in 1us. It than jumps to 1.0 for both channels and stays there for 2us.
 
 Again el_p is not in the correct format yet. A call of plsdefault() generates additional fields and set the correct el_p.format string
 
-    el_p = plsdefault(el_p);
+```matlab
+el_p = plsdefault(el_p);
+```
 
 This is equivalent of setting the following fields manually.
 
-    el_p.format = 'elem';
-    el_p.taurc = Inf;
-    el_p.xval = [];
-    el_p.pardef = [];
-    el_p.trafofn = [];
+```matlab
+el_p.format = 'elem';
+el_p.taurc = Inf;
+el_p.xval = [];
+el_p.pardef = [];
+el_p.trafofn = [];
+```
 
 Each element is defined by a type and two fields time and val. Dependind on the type the fields provide different parameters to define a pulse element. When downconverted to the 'tab' format correct pulse table entries are derived, to represent the shapes defined by this elements.
 
@@ -209,8 +229,10 @@ The creation of markers is supported on all levels of the pulse format:
 
 In an 'wf' the marker is set using the data.marker field. The field has to be the same length as the data.wf field. It must contain 0-3 of the type unsigned char. Zero if no marker should be set. One for the first marker on channel one two for the second and three for both markers. For example:
 
-    wf_p.data.marker = zeros(2,1200, 'uint8');
-    wf_p.data.marker(1,1:120) = 1;
+```matlab
+wf_p.data.marker = zeros(2,1200, 'uint8');
+wf_p.data.marker(1,1:120) = 1;
+```
 
 This generates a short marker pulse on the first channel for one tenth of the total pulselength of 1200 for the first marker.
 
@@ -220,7 +242,9 @@ It is more convinient to use data.marktab when creating a 'tab' pulse. Analogous
 
 Here is an example:
 
-    tb_p.data.marktab = [ 2 ; 1 ; 0 ; 0 ; 1 ];
+```matlab
+tb_p.data.marktab = [ 2 ; 1 ; 0 ; 0 ; 1 ];
+```
 
 This fires marker1 of channel one and marker2 of channel two for 1us starting at 2us.
 
@@ -236,11 +260,15 @@ The usage is defind in plsdefgrp() as follows:
 
 An example would be to route the markers from channel one to all channels for four channels in total:
 
-    group.markmap = [1 1 1 1; 1 2 3 4];
+```matlab
+group.markmap = [1 1 1 1; 1 2 3 4];
+```
 
 or to exchange the markers of the first two channels:
 
-    group.markmap = [1 2 3 4; 2 1 3 4];
+```matlab
+group.markmap = [1 2 3 4; 2 1 3 4];
+```
 
 ## Groups
 
@@ -285,7 +313,9 @@ Besides pg.pulses.groups for type 'grp' the field pg.pulses.chan and pg.pulses.m
 
 For the example of using the two inner groups 'pg1' and 'pg2' as in case 3 above:
 
-    pg.pulses.chan = [1 2; 2 0];
+```matlab
+pg.pulses.chan = [1 2; 2 0];
+```
 
 The inner group 'pg1' is routet to channel 1 und 2. The first channel of 'pg2' is routed to the physical channel 2 and the second channel of the group is omitted.
 
