@@ -40,79 +40,85 @@ To use Pulsecontrol the AWG must be connected and opened for communication via t
 
 The example data structures plsdata and awgdata can be created by executing the scripts awgsetup.m
 
-    %% create awg structure from scratch
-    clear global awgdata;
-    global awgdata;
-    
-    % number of instrument channels
-    nChan = 4;
-    
-    
-    awgdata.chans = 1:nChan; % determines order of channels, not used
-    awgdata.scale = ones(1,nChan); % pre-scale waveform valus before upload. 
-                                   % Used with offset to relate arbitrary
-                                   % pulse scale to, e.g. mV
-    awgdata.pulsegroups = []; % pulsegroups synchroniced with the AWG
-    awgdata.zeropls = []; % available placeholder zero-pulse lengths
-    awgdata.triglen = 1200; % length of optional trigger pulse preceding a group
-    awgdata.clk = 1.2e9; % number of samples per second of instrument
-    awgdata.seqpulses = []; % !!! functinoality not clear
-    awgdata.waveforms = {''}; % waveforms present on instrument
-    awgdata.offset = zeros(1,nChan); % pre-offset waveform valus before upload
-    awgdata.zerochan = ones(1,nChan); % !!! functinoality not clear
-    awgdata.bits = 14; % bit-resolution of instrument.
-                       % in case of AWG7000 12bit may be useable, check
-    awgdata.slave = []; % !!! elaborate
-    awgdata.current = 'awg5k'; % name of the current instrument
-    awgdata.awg=[]; % handle to the openend instrument object
-    awgdata.alternates = awgdata; % alternative configurations of awgdata
-    
-    % save current awg
-    awgsavedata;
-    
-    % clean up
-    clear nChan;
+```matlab
+%% create awg structure from scratch
+clear global awgdata;
+global awgdata;
+
+% number of instrument channels
+nChan = 4;
+
+
+awgdata.chans = 1:nChan; % determines order of channels, not used
+awgdata.scale = ones(1,nChan); % pre-scale waveform valus before upload. 
+                               % Used with offset to relate arbitrary
+                               % pulse scale to, e.g. mV
+awgdata.pulsegroups = []; % pulsegroups synchroniced with the AWG
+awgdata.zeropls = []; % available placeholder zero-pulse lengths
+awgdata.triglen = 1200; % length of optional trigger pulse preceding a group
+awgdata.clk = 1.2e9; % number of samples per second of instrument
+awgdata.seqpulses = []; % !!! functinoality not clear
+awgdata.waveforms = {''}; % waveforms present on instrument
+awgdata.offset = zeros(1,nChan); % pre-offset waveform valus before upload
+awgdata.zerochan = ones(1,nChan); % !!! functinoality not clear
+awgdata.bits = 14; % bit-resolution of instrument.
+                   % in case of AWG7000 12bit may be useable, check
+awgdata.slave = []; % !!! elaborate
+awgdata.current = 'awg5k'; % name of the current instrument
+awgdata.awg=[]; % handle to the openend instrument object
+awgdata.alternates = awgdata; % alternative configurations of awgdata
+
+% save current awg
+awgsavedata;
+
+% clean up
+clear nChan;
+```
 
 and plssetup.m Copy them to your own location, for modification purposes.
 
-    %% create pulse database from scratch for iq mixer calibration
-    clear global plsdata;
-    global plsdata;
-    
-    % name of database
-    dbName = 'iqmx';
-    
-    % get the path to this script
-    [scriptPath, ~, ~] = fileparts(mfilename('fullpath'));
-    
-    % save pathes in database
-    plsdata.datafile = [scriptPath '/awg_pulses/plsdata_' dbName '.mat'];
-    plsdata.grpdir = [scriptPath '/awg_pulses/pulsegroups_' dbName '/'];
-    
-    % create pulse structure
-    % plsdata.pulses = struct('data', {}, 'format', {}, ...
-    % 	'xval',{}, 'taurc',{}, 'name',{},'trafofn',{},'pardef',{});
-    plsdata.pulses = struct('name', {}, 'data', {}, ...
-    	'xval',{}, 'taurc',{}, 'pardef',{},'trafofn',{},'format',{});
-    
-    % set timebase to microseconds
-    plsdata.tbase = 1000;
-    
-    % create folders
-    mkdir 'awg_pulses';
-    mkdir(plsdata.grpdir);
-    
-    % save database
-    plssync('save');
-    
-    % clean up
-    clear dbName scriptPath;
+```matlab
+%% create pulse database from scratch for iq mixer calibration
+clear global plsdata;
+global plsdata;
+
+% name of database
+dbName = 'iqmx';
+
+% get the path to this script
+[scriptPath, ~, ~] = fileparts(mfilename('fullpath'));
+
+% save pathes in database
+plsdata.datafile = [scriptPath '/awg_pulses/plsdata_' dbName '.mat'];
+plsdata.grpdir = [scriptPath '/awg_pulses/pulsegroups_' dbName '/'];
+
+% create pulse structure
+% plsdata.pulses = struct('data', {}, 'format', {}, ...
+% 	'xval',{}, 'taurc',{}, 'name',{},'trafofn',{},'pardef',{});
+plsdata.pulses = struct('name', {}, 'data', {}, ...
+	'xval',{}, 'taurc',{}, 'pardef',{},'trafofn',{},'format',{});
+
+% set timebase to microseconds
+plsdata.tbase = 1000;
+
+% create folders
+mkdir 'awg_pulses';
+mkdir(plsdata.grpdir);
+
+% save database
+plssync('save');
+
+% clean up
+clear dbName scriptPath;
+```
 
 They define necessary properties in the structures and create a folder structure to store pulses and AWG states for Pulsecontrol. Now a pulse can be defined.
 
-    clear pinf;
-    pinf.name = 'pulse1';
-    pinf.data.pulsetab = [0 1; 0.1 0.3; 0.2 0.4];
+```matlab
+clear pinf;
+pinf.name = 'pulse1';
+pinf.data.pulsetab = [0 1; 0.1 0.3; 0.2 0.4];
+```
 
 The above code creates a pulse of the format 'tab' with the name 'pulse1'. The format is specified automatically depending on the content of pinf.data. In this case a pulsetab array creates a 'tab' pulse. The first row in the array defines the time. While the subsequent two rows define values at this times. Since start and end value are not equal, the intermediate values are linear interpolated. The length of the rows is arbitrary.
 
@@ -128,21 +134,27 @@ Since the values have an arbitrary unit and the resulting voltage is dependent o
 
 The created pulse can be plotted using the function plsplot().
 
-    plsplot(pinf);
+```matlab
+plsplot(pinf);
+```
 
 pinf is then added into the plsdata.pulses database at the index plsnum.
 
-    plsnum = 1;
-    plsreg(pinf, plsnum);
+```matlab
+plsnum = 1;
+plsreg(pinf, plsnum);
+```
 
 Next a pulse group needs to be defined. Only groups can be uploaded to the AWG. In this case the group consist of only one pulse.
 
-    clear pg;
-    pg.name='pulse1_loop';
-    pg.ctrl = 'notrig'; % no trigger signal
-    pg.pulses = plsnum; % index of pulse1
-    pg.nrep = Inf;
-    pg.chan = [1 2];
+```matlab
+clear pg;
+pg.name='pulse1_loop';
+pg.ctrl = 'notrig'; % no trigger signal
+pg.pulses = plsnum; % index of pulse1
+pg.nrep = Inf;
+pg.chan = [1 2];
+```
 
 Pulse 'pulse1' is selected by the index plsnum of the database. For several pulses an 1xm index array can be specified in pg.pulses, then the pulses are concatenated together.
 
@@ -150,10 +162,14 @@ pg.nrep can be used to specify the number of repetitions of the group. pg.chan d
 
 The function plsdefgrp() is used to save the group as a mat-file to disk inside plsdata.grpdir with the name 'gr_pulse1_loop'.
 
-    plsdefgrp(pg);
+```matlab
+plsdefgrp(pg);
+```
 
 All supported features of a group can be found in the comment of plsdefgrp.
 
 Finally the group is added to end of the sequence of the connected AWG with:
 
-    awgadd('pulse1_loop')
+```matlab
+awgadd('pulse1_loop')
+```
