@@ -1,4 +1,4 @@
-**WARNING**: This is the migrated version of the documentation to markdown. The original version is in the [doc/](https://github.com/qutech/special-measure.pulsecontrol/tree/master/doc) directory. There may be formatting issues. Also the original documentation effort was never completed. Some parts of the documentation are sketchy at best. These are in most cases marked with `ToDo`. Feel free to extend or correct it.
+**WARNING**: This is the migrated version of the documentation to markdown. The original version is in the [doc/](https://github.com/qutech/special-measure.pulsecontrol/tree/master/doc) directory. There may be formatting issues. Also the original documentation effort was never completed. Some parts of the documentation are sketchy at best. These are in most cases marked with `ToDo`. Feel free to extend or correct them.
 
 # Home
 
