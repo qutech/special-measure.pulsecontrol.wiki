@@ -1,0 +1,1 @@
+A full-featured MRI simulation package that might provide some ideas regarding the rewrite of pulsecontrol can be found at http://www.jemris.org/
